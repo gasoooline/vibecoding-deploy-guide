@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单仓库多页面 · 详细步骤指引</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0b1020;--card:rgba(22,30,52,.6);--line:rgba(120,140,200,.18);
+    --txt:#e6ebf5;--sub:#94a3c4;--accent:#6366f1;--accent2:#8b5cf6;
+    --green:#34d399;--amber:#fbbf24;--mono:"SF Mono",Menlo,Consolas,monospace;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--txt);line-height:1.7;overflow-x:hidden;
+  }
+  .bg-glow{position:fixed;border-radius:50%;filter:blur(100px);opacity:.35;z-index:0;pointer-events:none}
+  .bg1{width:500px;height:500px;background:#4f46e5;top:-150px;left:-120px;animation:drift 14s ease-in-out infinite}
+  .bg2{width:450px;height:450px;background:#7c3aed;bottom:-120px;right:-100px;animation:drift 18s ease-in-out infinite reverse}
+  @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,-40px)}}
+
+  .wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 24px}
+
+  /* Hero */
+  header{padding:80px 0 50px;text-align:center}
+  .tag{display:inline-block;padding:7px 18px;border-radius:999px;
+    background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.35);
+    color:#a5b4fc;font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:22px}
+  h1{font-size:clamp(30px,5vw,46px);font-weight:850;letter-spacing:-1px;margin-bottom:16px;
+    background:linear-gradient(100deg,#818cf8,#c084fc 60%,#f0abfc);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--sub);font-size:17px;max-width:640px;margin:0 auto}
+  .rule{margin:30px auto 0;max-width:560px;padding:16px 22px;border-radius:14px;
+    background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);
+    color:#a7f3d0;font-size:15px}
+  .rule b{color:#6ee7b7}
+
+  /* Step nav */
+  .stepnav{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    padding:14px;margin:0 -24px 40px;background:rgba(11,16,32,.82);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line)}
+  .stepnav button{
+    border:1px solid var(--line);background:rgba(30,41,70,.5);color:var(--sub);
+    padding:8px 16px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;
+    transition:.25s;font-family:inherit}
+  .stepnav button:hover{color:var(--txt);border-color:rgba(99,102,241,.5)}
+  .stepnav button.on{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(99,102,241,.4)}
+
+  /* Step blocks */
+  .step{display:none;animation:fade .5s cubic-bezier(.16,1,.3,1)}
+  .step.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .step-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  .num{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    font-size:20px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 8px 20px rgba(99,102,241,.4)}
+  .step-head h2{font-size:23px;font-weight:750}
+  .step-head .sd{color:var(--sub);font-size:14px;margin-top:2px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:26px 28px;margin-bottom:18px;backdrop-filter:blur(16px)}
+  .card p{color:#cbd5ef;margin-bottom:12px}
+  .card p:last-child{margin-bottom:0}
+  .hl{color:var(--amber);font-weight:600}
+  .hlg{color:var(--green);font-weight:600}
+
+  /* code block */
+  .code{position:relative;background:#070b18;border:1px solid rgba(120,140,200,.2);
+    border-radius:12px;padding:18px 20px;margin:14px 0;font-family:var(--mono);
+    font-size:13.5px;color:#cdd6f4;overflow-x:auto;white-space:pre}
+  .code .cm{color:#6b7aa8}
+  .code .kw{color:#c084fc}
+  .code .st{color:#86efac}
+  .copy{position:absolute;top:10px;right:10px;border:1px solid var(--line);
+    background:rgba(40,52,84,.7);color:var(--sub);padding:5px 12px;border-radius:8px;
+    font-size:12px;cursor:pointer;transition:.2s;font-family:inherit}
+  .copy:hover{color:#fff;border-color:var(--accent)}
+  .copy.done{color:#6ee7b7;border-color:rgba(52,211,153,.5)}
+
+  /* tree visual */
+  .tree{font-family:var(--mono);font-size:13.5px;line-height:2;background:#070b18;
+    border:1px solid rgba(120,140,200,.2);border-radius:12px;padding:20px 22px;overflow-x:auto}
+  .tree .dir{color:#fbbf24}
+  .tree .file{color:#93c5fd}
+  .tree .arrow{color:#6b7aa8}
+  .tree .url{color:#6ee7b7}
+  .tree .new{background:rgba(99,102,241,.18);border-radius:5px;padding:0 5px}
+
+  /* mapping rows */
+  .map{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .maprow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+    background:rgba(15,23,42,.55);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .maprow .l{font-family:var(--mono);font-size:13px;color:#fbbf24}
+  .maprow .r{font-family:var(--mono);font-size:12.5px;color:#6ee7b7;word-break:break-all}
+  .maprow .mid{color:var(--accent);font-size:18px}
+
+  .note{display:flex;gap:12px;padding:14px 16px;border-radius:12px;
+    background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.22);margin-top:12px}
+  .note .i{flex:none;font-size:18px}
+  .note p{font-size:14px;color:#c7d2fe;margin:0}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:13px}
+  td{color:#cbd5ef}
+  td .ok{color:var(--green)}td .no{color:#f87171}
+
+  /* prev/next */
+  .pager{display:flex;justify-content:space-between;gap:12px;margin:24px 0 10px}
+  .pager button{flex:1;padding:14px;border-radius:12px;font-size:14px;font-weight:650;
+    cursor:pointer;font-family:inherit;border:1px solid var(--line);
+    background:rgba(30,41,70,.5);color:var(--txt);transition:.25s}
+  .pager button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+  .pager button:disabled{opacity:.3;cursor:not-allowed}
+  .pager .next{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent}
+
+  /* progress */
+  .prog{height:4px;background:rgba(120,140,200,.15);border-radius:99px;margin-bottom:28px;overflow:hidden}
+  .prog i{display:block;height:100%;width:20%;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+
+  footer{text-align:center;padding:50px 0 60px;color:#64748b;font-size:13px}
+  footer a{color:#a5b4fc;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .live{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:8px 16px;
+    border-radius:99px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);
+    color:#6ee7b7;font-size:13px;text-decoration:none}
+  .dot{width:8px;height:8px;border-radius:50%;background:#34d399;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  @media(max-width:560px){
+    .maprow{grid-template-columns:1fr;text-align:center;gap:6px}
+    .maprow .mid{transform:rotate(90deg)}
+    header{padding:56px 0 36px}
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow bg1"></div>
+<div class="bg-glow bg2"></div>
+
+<div class="wrap">
+  <header>
+    <span class="tag">📂 一个仓库 · 多个页面 · 共用一个项目</span>
+    <h1>单仓库多页面<br>详细步骤指引</h1>
+    <p class="lead">不用为每个小页面单独建项目。把页面按文件夹放进同一个仓库，Vercel 自动把每个文件夹变成一条独立网址——零配置、不占新名额。</p>
+    <div class="rule">核心规则：<b>文件夹路径 = 访问 URL 路径</b>，每个文件夹里的 <b>index.html</b> 就是该路径的默认页。</div>
+  </header>
+</div>
+
+<nav class="stepnav" id="nav">
+  <button data-s="0" class="on">原理</button>
+  <button data-s="1">① 建文件夹</button>
+  <button data-s="2">② 写页面</button>
+  <button data-s="3">③ 提交推送</button>
+  <button data-s="4">④ 自动部署</button>
+  <button data-s="5">⑤ 互链 & FAQ</button>
+</nav>
+
+<div class="wrap">
+  <div class="prog"><i id="bar"></i></div>
+
+  <!-- STEP 0 原理 -->
+  <section class="step show" data-step="0">
+    <div class="step-head">
+      <div class="num">◎</div>
+      <div><h2>原理：文件夹如何变成网址</h2><div class="sd">先看懂这层对应关系，后面的操作就是水到渠成</div></div>
+    </div>
+    <div class="card">
+      <p>静态托管平台（Vercel / EdgeOne / GitHub Pages 都一样）部署时会把你仓库的<span class="hl">目录结构</span>原样搬到服务器上。于是：</p>
+      <div class="map">
+        <div class="maprow"><span class="l">/index.html</span><span class="mid">→</span><span class="r">域名/</span></div>
+        <div class="maprow"><span class="l">/resume/index.html</span><span class="mid">→</span><span class="r">域名/resume/</span></div>
+        <div class="maprow"><span class="l">/demo/index.html</span><span class="mid">→</span><span class="r">域名/demo/</span></div>
+        <div class="maprow"><span class="l">/blog/2024.html</span><span class="mid">→</span><span class="r">域名/blog/2024.html</span></div>
+      </div>
+      <div class="note"><span class="i">💡</span><p>访问一个文件夹路径时，服务器默认返回该文件夹里的 <b>index.html</b>。所以「一个文件夹 = 一个页面」最省心。</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="step" data-step="1">
+    <div class="step-head">
+      <div class="num">1</div>
+      <div><h2>在仓库里建子文件夹</h2><div class="sd">想新增一个页面，就建一个新文件夹</div></div>
+    </div>
+    <div class="card">
+      <p>以你现有的仓库 <span class="hlg">vibecoding-deploy-guide</span> 为例，要再加「简历页」和「演示页」，目录长这样：</p>
+      <div class="tree"><span class="dir">vibecoding-deploy-guide/</span>
+├── <span class="file">index.html</span>          <span class="arrow">→</span> <span class="url">域名/</span>            <span class="arrow">(现有流程页)</span>
+├── <span class="dir new">resume/</span>
+│   └── <span class="file">index.html</span>      <span class="arrow">→</span> <span class="url">域名/resume/</span>     <span class="arrow">(新增简历页)</span>
+└── <span class="dir new">demo/</span>
+    └── <span class="file">index.html</span>      <span class="arrow">→</span> <span class="url">域名/demo/</span>       <span class="arrow">(新增演示页)</span></div>
+      <div class="note"><span class="i">📌</span><p>文件夹名就是网址里的那一段路径。取名用<b>英文小写</b>、用 <code style="color:#fbbf24">-</code> 连接（如 <code style="color:#fbbf24">my-page</code>），别用中文或空格。</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" data-step="2">
+    <div class="step-head">
+      <div class="num">2</div>
+      <div><h2>往文件夹里放页面文件</h2><div class="sd">每个文件夹至少有一个 index.html</div></div>
+    </div>
+    <div class="card">
+      <p>新建文件夹后，把页面内容写进它的 <span class="hlg">index.html</span>。一个最简页面：</p>
+      <div class="code"><button class="copy" onclick="cp(this)">复制</button><span class="cm">&lt;!-- resume/index.html --&gt;</span>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;我的简历&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;张三的简历&lt;/h1&gt;
+  &lt;p&gt;这是放在 /resume/ 文件夹里的独立页面&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+      <p style="margin-top:14px">同一个文件夹里还可以放<span class="hl">图片、CSS、JS</span>，用<span class="hlg">相对路径</span>引用即可：</p>
+      <div class="code"><button class="copy" onclick="cp(this)">复制</button><span class="cm">&lt;!-- 引用同文件夹内的资源 --&gt;</span>
+&lt;img src="<span class="st">./logo.png</span>"&gt;
+&lt;link rel="stylesheet" href="<span class="st">./style.css</span>"&gt;
+&lt;script src="<span class="st">./app.js</span>"&gt;&lt;/script&gt;</div>
+      <div class="note"><span class="i">💡</span><p>默认页必须叫 <b>index.html</b>。若叫别的名字（如 <code style="color:#fbbf24">about.html</code>），访问路径就变成 <code style="color:#6ee7b7">域名/resume/about.html</code>。</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" data-step="3">
+    <div class="step-head">
+      <div class="num">3</div>
+      <div><h2>提交并推送到 GitHub</h2><div class="sd">把新文件夹推到 main 分支</div></div>
+    </div>
+    <div class="card">
+      <p>文件准备好后，三行命令推上去：</p>
+      <div class="code"><button class="copy" onclick="cp(this)">复制</button><span class="kw">git</span> add -A
+<span class="kw">git</span> commit -m <span class="st">"add resume page"</span>
+<span class="kw">git</span> push</div>
+      <div class="note"><span class="i">⚙️</span><p>在 WorkBuddy 里你不用自己敲——直接告诉我「加个简历页」，我会帮你建文件夹、写页面、提交推送一条龙。</p></div>
+      <p style="margin-top:14px">推送成功后，GitHub 仓库里就能看到新增的 <span class="hl">resume/</span> 文件夹了。</p>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step" data-step="4">
+    <div class="step-head">
+      <div class="num">4</div>
+      <div><h2>Vercel 自动部署</h2><div class="sd">push 之后什么都不用做，等约 30 秒</div></div>
+    </div>
+    <div class="card">
+      <p>因为仓库已和 Vercel 关联，<span class="hlg">push 会自动触发重新部署</span>。约 30 秒后，新页面就上线了：</p>
+      <div class="map">
+        <div class="maprow"><span class="l">原有流程页</span><span class="mid">→</span><span class="r">…vercel.app/</span></div>
+        <div class="maprow"><span class="l">新增简历页</span><span class="mid">→</span><span class="r">…vercel.app/resume/</span></div>
+        <div class="maprow"><span class="l">新增演示页</span><span class="mid">→</span><span class="r">…vercel.app/demo/</span></div>
+      </div>
+      <div class="note"><span class="i">✅</span><p>一次部署<b>同时更新所有页面</b>，共用同一个域名、同一个项目，<b>不占新的项目名额</b>。</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step" data-step="5">
+    <div class="step-head">
+      <div class="num">5</div>
+      <div><h2>页面互链 & 常见问题</h2><div class="sd">让多个页面连成一个站</div></div>
+    </div>
+    <div class="card">
+      <p>页面之间用链接互相跳转，推荐用<span class="hlg">绝对路径</span>（以 <code style="color:#fbbf24">/</code> 开头，从域名根算起）：</p>
+      <div class="code"><button class="copy" onclick="cp(this)">复制</button><span class="cm">&lt;!-- 在任意页面里跳转 --&gt;</span>
+&lt;a href="<span class="st">/</span>"&gt;首页&lt;/a&gt;
+&lt;a href="<span class="st">/resume/</span>"&gt;我的简历&lt;/a&gt;
+&lt;a href="<span class="st">/demo/</span>"&gt;演示页&lt;/a&gt;</div>
+      <table>
+        <tr><th>问题</th><th>答案</th></tr>
+        <tr><td>会多花钱吗？</td><td><span class="ok">不会</span>，共用一个项目，不占新名额</td></tr>
+        <tr><td>要重新连 Git 吗？</td><td><span class="ok">不用</span>，关联一次永久有效</td></tr>
+        <tr><td>文件夹能嵌套吗？</td><td><span class="ok">能</span>，<code style="color:#fbbf24">/blog/2024/</code> → 域名/blog/2024/</td></tr>
+        <tr><td>什么时候才该单独建项目？</td><td>只有<span class="no">需要完全不同的域名</span>或<span class="no">技术栈差异巨大</span>时</td></tr>
+      </table>
+    </div>
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.12))">
+      <p style="font-size:16px;color:#e6ebf5;font-weight:650;margin-bottom:8px">🎯 一句话总结</p>
+      <p style="color:#c7d2fe">几个小页面塞进同一个仓库的不同文件夹，是最省事的做法。<br>建文件夹 → 放 index.html → push → 自动多出一个网址。</p>
+    </div>
+  </section>
+
+  <!-- pager -->
+  <div class="pager">
+    <button id="prev" onclick="go(cur-1)">← 上一步</button>
+    <button id="next" class="next" onclick="go(cur+1)">下一步 →</button>
+  </div>
+
+  <footer>
+    <p>本页面就是「单仓库多页面」的真实样例 —— 它放在 <code style="color:#a5b4fc">/guide/</code> 文件夹里</p>
+    <a class="live" href="/">
+      <span class="dot"></span> ← 返回主流程页
+    </a>
+    <p style="margin-top:18px">由 WorkBuddy 生成 · 通过 GitHub API 提交 · Vercel 自动部署</p>
+  </footer>
+</div>
+
+<script>
+  const steps=[...document.querySelectorAll('.step')];
+  const btns=[...document.querySelectorAll('#nav button')];
+  let cur=0;const total=steps.length;
+  function go(i){
+    if(i<0||i>=total)return;
+    cur=i;
+    steps.forEach((s,k)=>s.classList.toggle('show',k===i));
+    btns.forEach((b,k)=>b.classList.toggle('on',k===i));
+    document.getElementById('bar').style.width=((i+1)/total*100)+'%';
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===total-1);
+    window.scrollTo({top:document.querySelector('.stepnav').offsetTop-10,behavior:'smooth'});
+  }
+  btns.forEach(b=>b.addEventListener('click',()=>go(+b.dataset.s)));
+  go(0);
+  function cp(btn){
+    const code=btn.parentElement.innerText.replace(/^复制\n?/,'').trim();
+    navigator.clipboard.writeText(code).then(()=>{
+      btn.textContent='已复制 ✓';btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='复制';btn.classList.remove('done')},1600);
+    });
+  }
+</script>
+</body>
+</html>
