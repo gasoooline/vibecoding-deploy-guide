@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibecoding 网页 → 公网分享 · 全流程指南</title>
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg-soft:#161b22;
+    --card:#1c2230;
+    --line:#2a3142;
+    --txt:#e6edf3;
+    --txt-dim:#9aa7b8;
+    --accent:#6c8cff;
+    --accent2:#8b5cf6;
+    --green:#3fb950;
+    --amber:#f0a500;
+    --pink:#ec4899;
+    --grad:linear-gradient(135deg,#6c8cff 0%,#8b5cf6 50%,#ec4899 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--txt);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  /* ===== animated background ===== */
+  .bg-orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:float 18s ease-in-out infinite}
+  .orb.a{width:480px;height:480px;background:#6c8cff;top:-120px;left:-100px}
+  .orb.b{width:420px;height:420px;background:#8b5cf6;bottom:-140px;right:-80px;animation-delay:-6s}
+  .orb.c{width:360px;height:360px;background:#ec4899;top:40%;left:55%;animation-delay:-12s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,30px) scale(.95)}}
+
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ===== hero ===== */
+  header{text-align:center;padding:88px 0 56px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(108,140,255,.12);border:1px solid rgba(108,140,255,.3);color:var(--accent);padding:7px 16px;border-radius:100px;font-size:13px;font-weight:600;margin-bottom:26px;letter-spacing:.3px}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(63,185,80,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,185,80,.6)}70%{box-shadow:0 0 0 8px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
+  h1{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:20px}
+  h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:clamp(15px,2.4vw,19px);color:var(--txt-dim);max-width:640px;margin:0 auto 36px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:.25s;color:#fff}
+  .btn-primary{background:var(--grad);box-shadow:0 8px 24px rgba(108,140,255,.35)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(108,140,255,.5)}
+  .btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--txt)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ===== flow diagram ===== */
+  .flow{display:flex;align-items:stretch;justify-content:center;gap:0;flex-wrap:wrap;margin:48px 0 12px}
+  .node{flex:1;min-width:150px;text-align:center;padding:22px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);position:relative;transition:.3s;cursor:pointer}
+  .node:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  .node .ic{font-size:30px;margin-bottom:10px;display:block}
+  .node .nt{font-size:15px;font-weight:700;margin-bottom:4px}
+  .node .nd{font-size:12px;color:var(--txt-dim)}
+  .arrow{display:flex;align-items:center;color:var(--accent);font-size:26px;padding:0 6px;animation:slide 1.6s ease-in-out infinite}
+  @keyframes slide{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+  @media(max-width:760px){.arrow{transform:rotate(90deg);padding:8px 0}.flow{flex-direction:column}.node{min-width:auto}}
+
+  /* ===== section ===== */
+  section.block{padding:56px 0}
+  .sec-head{text-align:center;margin-bottom:44px}
+  .sec-head .kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+  .sec-head h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.5px}
+
+  /* ===== step tabs ===== */
+  .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+  .tab{display:flex;align-items:center;gap:9px;padding:11px 18px;border-radius:100px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:.25s;font-weight:600;font-size:14px;color:var(--txt-dim)}
+  .tab .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg-soft);font-size:12px;font-weight:800;transition:.25s}
+  .tab.active{border-color:transparent;background:var(--grad);color:#fff}
+  .tab.active .num{background:rgba(255,255,255,.25)}
+  .tab:hover:not(.active){border-color:var(--accent);color:var(--txt)}
+
+  .panel{display:none;animation:fade .45s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  .step-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:38px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+  @media(max-width:760px){.step-card{grid-template-columns:1fr;padding:26px;gap:24px}}
+  .step-card .big-ic{font-size:56px;margin-bottom:14px}
+  .step-card h3{font-size:24px;font-weight:800;margin-bottom:8px}
+  .step-card .lead{color:var(--txt-dim);margin-bottom:20px;font-size:15px}
+  .step-card ul{list-style:none}
+  .step-card li{display:flex;gap:11px;padding:8px 0;font-size:14.5px;align-items:flex-start}
+  .step-card li::before{content:"✓";color:var(--green);font-weight:800;flex-shrink:0;margin-top:1px}
+  .visual{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px;font-family:"SF Mono",Consolas,Monaco,monospace;font-size:13px;line-height:1.8;min-height:180px;position:relative;overflow:hidden}
+  .visual .vh{display:flex;gap:6px;margin-bottom:14px}
+  .visual .vh i{width:11px;height:11px;border-radius:50%}
+  .visual .vh i:nth-child(1){background:#ff5f56}.visual .vh i:nth-child(2){background:#ffbd2e}.visual .vh i:nth-child(3){background:#27c93f}
+  .visual .ln{color:var(--txt-dim)}
+  .visual .c-key{color:var(--accent)}.visual .c-str{color:var(--green)}.visual .c-com{color:#6e7681}.visual .c-pink{color:var(--pink)}.visual .c-amber{color:var(--amber)}
+  .typing{border-right:2px solid var(--accent);animation:blink .9s step-end infinite}
+  @keyframes blink{50%{border-color:transparent}}
+
+  /* ===== compare cards ===== */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:760px){.grid3{grid-template-columns:1fr}}
+  .ccard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;transition:.3s;position:relative}
+  .ccard:hover{transform:translateY(-5px);border-color:var(--accent)}
+  .ccard .ci{font-size:32px;margin-bottom:12px}
+  .ccard h4{font-size:18px;font-weight:700;margin-bottom:6px}
+  .ccard p{font-size:13.5px;color:var(--txt-dim);margin-bottom:14px}
+  .ccard .meta{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:11.5px;padding:4px 10px;border-radius:8px;font-weight:600}
+  .pill.good{background:rgba(63,185,80,.14);color:var(--green)}
+  .pill.warn{background:rgba(240,165,0,.14);color:var(--amber)}
+  .ccard.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 16px 40px rgba(108,140,255,.18)}
+  .ccard.featured .tagtop{position:absolute;top:-11px;right:18px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px}
+
+  /* ===== quote / footer cta ===== */
+  .final{background:linear-gradient(135deg,rgba(108,140,255,.1),rgba(236,72,153,.08));border:1px solid var(--line);border-radius:24px;padding:54px 38px;text-align:center;margin:30px 0 70px}
+  .final h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin-bottom:14px}
+  .final p{color:var(--txt-dim);max-width:560px;margin:0 auto 28px}
+  .cmd{display:inline-flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 22px;font-family:"SF Mono",Consolas,monospace;font-size:14px;color:var(--green);margin-top:6px}
+  .cmd .pmt{color:var(--accent)}
+  .copy{cursor:pointer;color:var(--txt-dim);transition:.2s;font-size:13px}
+  .copy:hover{color:var(--accent)}
+
+  footer{text-align:center;padding:30px 0 50px;color:#6e7681;font-size:13px;border-top:1px solid var(--line)}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header>
+    <div class="badge"><span class="dot"></span> AI 时代 · 从想法到上线只需几分钟</div>
+    <h1>用 <span class="g">Vibecoding</span> 写网页<br>一键<span class="g">部署到公网</span>分享给所有人</h1>
+    <p class="sub">不用买服务器、不用配 Nginx、不用懂运维。说出需求 → AI 生成代码 → 推送 GitHub → EdgeOne 自动部署 → 拿到永久公网链接。</p>
+    <div class="cta-row">
+      <a href="#flow" class="btn btn-primary">🚀 看看完整流程</a>
+      <a href="#steps" class="btn btn-ghost">📖 逐步拆解</a>
+    </div>
+  </header>
+
+  <!-- FLOW OVERVIEW -->
+  <div id="flow" class="flow reveal">
+    <div class="node" data-go="0"><span class="ic">💬</span><div class="nt">描述需求</div><div class="nd">一句话告诉 AI</div></div>
+    <div class="arrow">→</div>
+    <div class="node" data-go="1"><span class="ic">✨</span><div class="nt">AI 生成</div><div class="nd">Vibecoding 出代码</div></div>
+    <div class="arrow">→</div>
+    <div class="node" data-go="2"><span class="ic">👀</span><div class="nt">本地预览</div><div class="nd">实时看效果</div></div>
+    <div class="arrow">→</div>
+    <div class="node" data-go="3"><span class="ic">🐙</span><div class="nt">推送 GitHub</div><div class="nd">版本管理</div></div>
+    <div class="arrow">→</div>
+    <div class="node" data-go="4"><span class="ic">🌍</span><div class="nt">公网上线</div><div class="nd">EdgeOne 部署</div></div>
+  </div>
+
+  <!-- STEP DETAIL -->
+  <section id="steps" class="block">
+    <div class="sec-head reveal">
+      <div class="kicker">Step by Step</div>
+      <h2>五步走完，链接就能发出去</h2>
+    </div>
+
+    <div class="tabs reveal">
+      <div class="tab active" data-tab="0"><span class="num">1</span> 描述需求</div>
+      <div class="tab" data-tab="1"><span class="num">2</span> AI 生成</div>
+      <div class="tab" data-tab="2"><span class="num">3</span> 本地预览</div>
+      <div class="tab" data-tab="3"><span class="num">4</span> 推送 GitHub</div>
+      <div class="tab" data-tab="4"><span class="num">5</span> 公网上线</div>
+    </div>
+
+    <!-- panel 0 -->
+    <div class="panel active" data-panel="0">
+      <div class="step-card">
+        <div>
+          <div class="big-ic">💬</div>
+          <h3>第一步 · 用自然语言描述你想要的页面</h3>
+          <p class="lead">不需要写一行代码。把脑子里的想法直接说出来，越具体越好。</p>
+          <ul>
+            <li>说清页面用途（个人主页 / 产品介绍 / 活动页 / 数据看板…）</li>
+            <li>提风格偏好（简约 / 科技感 / 商务 / 暗色…）</li>
+            <li>列出要展示的内容模块和需要的交互</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="vh"><i></i><i></i><i></i></div>
+          <div><span class="c-pink">You</span> ▸ <span class="typing">帮我做一个科技感的产品介绍页，要有动效</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- panel 1 -->
+    <div class="panel" data-panel="1">
+      <div class="step-card">
+        <div>
+          <div class="big-ic">✨</div>
+          <h3>第二步 · AI Vibecoding 自动生成代码</h3>
+          <p class="lead">AI 理解需求后，直接产出可运行的 HTML / CSS / JavaScript，整套页面一次成型。</p>
+          <ul>
+            <li>语义化结构 + 响应式布局，手机电脑都好看</li>
+            <li>动画、交互、配色一并搞定</li>
+            <li>不满意？接着说「改成这样」即可迭代</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="vh"><i></i><i></i><i></i></div>
+          <div class="ln"><span class="c-com">&lt;!-- index.html 生成中 --&gt;</span></div>
+          <div><span class="c-key">&lt;section</span> <span class="c-amber">class</span>=<span class="c-str">"hero"</span><span class="c-key">&gt;</span></div>
+          <div>&nbsp;&nbsp;<span class="c-key">&lt;h1&gt;</span>未来已来<span class="c-key">&lt;/h1&gt;</span></div>
+          <div>&nbsp;&nbsp;<span class="c-com">// ✨ AI 自动补全动效…</span></div>
+          <div><span class="c-key">&lt;/section&gt;</span> <span class="typing"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- panel 2 -->
+    <div class="panel" data-panel="2">
+      <div class="step-card">
+        <div>
+          <div class="big-ic">👀</div>
+          <h3>第三步 · 本地实时预览</h3>
+          <p class="lead">代码生成后立即在浏览器里看到真实效果，确认无误再上线。</p>
+          <ul>
+            <li>所见即所得，边看边调</li>
+            <li>文件保存在本地工作目录，安全可控</li>
+            <li>预览满意 → 进入部署环节</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="vh"><i></i><i></i><i></i></div>
+          <div class="ln">▸ Preview running at</div>
+          <div><span class="c-str">http://localhost:3000</span></div>
+          <div class="ln" style="margin-top:10px">▸ Status: <span class="c-str">✓ ready</span></div>
+          <div class="ln">▸ 实时热更新已开启 <span class="typing"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- panel 3 -->
+    <div class="panel" data-panel="3">
+      <div class="step-card">
+        <div>
+          <div class="big-ic">🐙</div>
+          <h3>第四步 · 推送到 GitHub（持续迭代的关键）</h3>
+          <p class="lead">把代码 push 到 GitHub 仓库，既是云端备份，也是自动部署的触发源。</p>
+          <ul>
+            <li>每次改动都有版本记录，随时回滚</li>
+            <li>GitHub 与 EdgeOne 绑定后，push 即自动部署</li>
+            <li>多人协作、分支管理统统支持</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="vh"><i></i><i></i><i></i></div>
+          <div><span class="c-pink">$</span> git add .</div>
+          <div><span class="c-pink">$</span> git commit -m <span class="c-str">"feat: new landing page"</span></div>
+          <div><span class="c-pink">$</span> git push origin main</div>
+          <div class="ln" style="margin-top:8px">→ <span class="c-str">pushed ✓</span> 触发自动部署… <span class="typing"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- panel 4 -->
+    <div class="panel" data-panel="4">
+      <div class="step-card">
+        <div>
+          <div class="big-ic">🌍</div>
+          <h3>第五步 · EdgeOne Pages 部署到公网</h3>
+          <p class="lead">EdgeOne 从 GitHub 自动拉取并构建，几秒后生成全球 CDN 加速的永久链接。</p>
+          <ul>
+            <li>自带 HTTPS，免费、长期有效</li>
+            <li>全球 3200+ 边缘节点，访问飞快</li>
+            <li>拿到链接，发给任何人随时打开</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="vh"><i></i><i></i><i></i></div>
+          <div class="ln">▸ Building from GitHub…</div>
+          <div class="ln">▸ Deploying to edge network…</div>
+          <div style="margin-top:8px">🎉 <span class="c-str">Live:</span></div>
+          <div><span class="c-amber">https://your-site.edgeone.app</span> <span class="typing"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY EDGEONE -->
+  <section class="block">
+    <div class="sec-head reveal">
+      <div class="kicker">Why EdgeOne Pages</div>
+      <h2>为什么选它做公网部署</h2>
+    </div>
+    <div class="grid3">
+      <div class="ccard featured reveal">
+        <div class="tagtop">推荐</div>
+        <div class="ci">💰</div>
+        <h4>永久免费</h4>
+        <p>免费版长期提供，流量与请求不限量，纯静态页面用到爽。</p>
+        <div class="meta"><span class="pill good">$0 / 月</span><span class="pill good">不限流量</span></div>
+      </div>
+      <div class="ccard reveal">
+        <div class="ci">🔒</div>
+        <h4>自动 HTTPS</h4>
+        <p>SSL 证书自动配置，链接天生安全，无需任何手动操作。</p>
+        <div class="meta"><span class="pill good">免费 SSL</span><span class="pill good">零配置</span></div>
+      </div>
+      <div class="ccard reveal">
+        <div class="ci">⚡</div>
+        <h4>全球加速</h4>
+        <p>依托腾讯云 3200+ 边缘节点，全球用户毫秒级访问。</p>
+        <div class="meta"><span class="pill good">CDN 加速</span><span class="pill good">永久在线</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE PLACES -->
+  <section class="block">
+    <div class="sec-head reveal">
+      <div class="kicker">How It Works</div>
+      <h2>代码同时存在三个地方，各司其职</h2>
+    </div>
+    <div class="grid3">
+      <div class="ccard reveal">
+        <div class="ci">💻</div>
+        <h4>本地</h4>
+        <p>你和 AI 改代码的「厨房」，编辑、预览都在这里完成。</p>
+        <div class="meta"><span class="pill warn">编辑源头</span></div>
+      </div>
+      <div class="ccard reveal">
+        <div class="ci">🐙</div>
+        <h4>GitHub</h4>
+        <p>版本「档案馆」，备份每一个历史版本，也是部署中转站。</p>
+        <div class="meta"><span class="pill warn">备份 + 版本</span></div>
+      </div>
+      <div class="ccard reveal">
+        <div class="ci">🌍</div>
+        <h4>EdgeOne</h4>
+        <p>对外的「前台」，展示编译后的成品，自动从 GitHub 更新。</p>
+        <div class="meta"><span class="pill warn">对外展示</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <div class="final reveal">
+    <h2>🚀 现在，把你的想法变成公网链接</h2>
+    <p>整个流程就一句话的事——告诉 AI 你想要什么，剩下的交给自动化。</p>
+    <div class="cmd">
+      <span class="pmt">▸</span>
+      <span id="cmdText">帮我做一个页面，部署到公网分享给别人</span>
+      <span class="copy" id="copyBtn">📋 复制</span>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  用 Vibecoding 生成 · 由 EdgeOne Pages 托管 · 全球 CDN 加速 ⚡
+</footer>
+
+<script>
+  // tab switching
+  const tabs=document.querySelectorAll('.tab');
+  const panels=document.querySelectorAll('.panel');
+  function activate(i){
+    tabs.forEach(t=>t.classList.toggle('active',t.dataset.tab==i));
+    panels.forEach(p=>p.classList.toggle('active',p.dataset.panel==i));
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>activate(t.dataset.tab)));
+  // flow nodes jump to step
+  document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{
+    activate(n.dataset.go);
+    document.getElementById('steps').scrollIntoView({behavior:'smooth'});
+  }));
+
+  // copy command
+  const copyBtn=document.getElementById('copyBtn');
+  copyBtn.addEventListener('click',()=>{
+    const txt=document.getElementById('cmdText').innerText;
+    navigator.clipboard.writeText(txt).then(()=>{
+      copyBtn.innerText='✓ 已复制';
+      setTimeout(()=>copyBtn.innerText='📋 复制',1600);
+    });
+  });
+
+  // scroll reveal
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
